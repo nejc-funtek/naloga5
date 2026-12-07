@@ -28,10 +28,8 @@ class Training():
         device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         
         # 1. Create folder to save the model weights, aucs and losses
-        try:
-            os.mkdir(path_to_model)
-        except: # folder already exists, add current time to avoid duplication
-            os.mkdir(path_to_model + str(int(time.time())))
+        # (run.py already creates it and refuses to reuse an existing run folder)
+        os.makedirs(path_to_model, exist_ok=True)
         
         # 2. Load hyperparameters
         learning_rate = hyperparameters['learning_rate']

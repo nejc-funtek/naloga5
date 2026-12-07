@@ -1,6 +1,6 @@
 import json
 import torch
-from scripts.model import ModelCT
+from scripts.model import load_trained_model
 from scripts.datareader import DataReader
 from torch.utils.data import DataLoader
 from matplotlib import pyplot as plt
@@ -29,10 +29,7 @@ if __name__ == '__main__':
             test_info = json.load(fp) 
     
     # Nalozimo model, ki ga damo v eval mode
-    model = ModelCT()
-    model.to(device)
-    model.load_state_dict(torch.load(os.path.join(model_folder, "trained_model_weights.pth")))
-    model.eval()
+    model = load_trained_model(model_folder, device) # arhitekturo prebere iz config.json v model_folder
 
     # Inicializiramo razred v SO in registriramo kavlje v nasem modelu
     SO = SaveOutput()

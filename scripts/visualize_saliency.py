@@ -2,7 +2,7 @@ import torch
 import numpy as np
 from captum.attr import Saliency
 from scripts.datareader import DataReader
-from scripts.model import ModelCT
+from scripts.model import load_trained_model
 from torch.utils.data import DataLoader
 import os
 import json
@@ -20,10 +20,7 @@ if __name__ == "__main__":
     # Nalozimo model, ga damo v eval mode
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-    model = ModelCT()
-    model.to(device)
-    model.load_state_dict(torch.load(os.path.join(model_folder, "trained_model_weights.pth")))
-    model.eval()
+    model = load_trained_model(model_folder, device) # arhitekturo prebere iz config.json v model_folder
 
     # Naredimo testni generator
     test_datareader = DataReader(main_path_to_data, test_info)

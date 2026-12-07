@@ -117,6 +117,46 @@
 
 \section{Uvod}
 
+Pri tej nalogi bomo izdelali klasifikator, ki bo na podlagi CT-slik pljuč določil resnost okužbe z virusom COVID-19. CT ali računalniška tomografija je tehnika medicinskega slikanja z rentgensko svetlobo. Iz projekcij prepuščene svetlobe v vseh smereh lahko rekonstruiramo atenuacijski koeficient posameznih tkiv. Ta je v prvem približku odvisen predvsem od gostote, zato dobimo sliko, ki nam ponazarja različna tkiva. Enote v katerih je naveden atenuacijski koeficient se imenujejo Hounsfeldove enote in so podane relativno glede na atenuacijo v vodi. Izračunamo jih po enačbi:
 
+\begin{equation*}
+    HU = 1000 \cdot \frac{\mu - \mu_{H_2 O}}{\mu_{H_2 O} - \mu_{air}}
+\end{equation*}
+
+Diagnostična vrednost CT slik je velika, saj so slike natančne, cena, ki jo pri tem plačamo pa je izpostavljenost preiskovanca ionizirajočemu sevanju.
+
+\section{Podatki}
+V nalogi so na voljo prečiščeni (odstranjene slabo kvalitetne CT slike in zmerne okužbe) podatki iz
+ruske prosto-dostopne baze MOSMED. Gre za anonimizirane CT slike prsnega koša, zajete med
+marcem in aprilom 2020 (prvi val epidemije). V našem vzorcu je 452 pacientov, 42 \% moških, 56 \% žensk in 2 \% oseb neznanega spola. Starost pacientov je v intervalu med 18 in 97 let, s povprečno starostjo 47
+let. Pri tem ima 226 pacientov blago (ang. mild) COVID-19 okužbo in 226
+pacientov z hudo (ang. severe) COVID-19 okužbo. Resnost COVID-19 okužbe je bila ocenjena glede
+na ročno radiološko oceno CT znakov in klinične podatke.
+
+Znaki blagega tipa okužbe so:
+
+\begin{itemize}
+    \item $T < 38.0 °C$ (telesna temperatura)
+    \item $RR < 20/min$ (hitrost dihanja)
+    \item $SpO_2 > 95 \%$ (periferna kapilarna nasičenost s kisikom)
+    \item prisotnost mlečnega stekla (ang. Ground Glass Opacities)
+    \item prizadetost pljučnega parenhima (manjša od 25 \%)
+\end{itemize}
+
+Resen tip okužbe pa se kaže v:
+
+\begin{itemize}
+    \item $T > 38.5 °C$ (telesna temperatura)
+    \item $RR > 30/min$ (hitrost dihanja)
+    \item $SpO_2 < 95 \%$ (periferna kapilarna nasičenost s kisikom)
+    \item $FiO_2 < 300 mmHg$ (delež vdihnjenega kisika)
+    \item prisotnost mlečnega stekla (ang. Ground Glass Opacities)
+    \item prizadetost pljučnega parenhima (večja od 50 \%)
+    \item pulmonarne konsolidacije
+\end{itemize}
+
+\section{Lastni model CNN}
+
+Za začetek bomo poskusili natrenirati lastni model konvolucijske nevronske mreže. 
 
 \end{document}
