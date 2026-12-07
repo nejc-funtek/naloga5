@@ -1,0 +1,122 @@
+\documentclass[12pt, a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}       % professional tables
+\usepackage{siunitx}        % units and number formatting
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{listings}       % code snippets (optional)
+\usepackage{xcolor}
+\usepackage{csquotes}
+\usepackage{soul}
+\usepackage[slovene]{babel}
+\usepackage{parskip}
+\usepackage{mathtools}
+\usepackage{natbib}
+\usepackage{fullpage}
+
+\graphicspath{{../figures/}}
+
+\DeclareGraphicsExtensions{{.jpg},{.png},{.pdf}}
+
+\newlength{\imgh}
+\captionsetup[figure]{labelfont=bf, labelsep=period, name=Slika}
+
+
+% Uvodno poglavje
+\geometry{margin=2.5cm}
+
+\hypersetup{
+    colorlinks = true,
+    linkcolor  = blue!60!black,
+    citecolor  = green!50!black,
+    urlcolor   = blue!60!black,
+}
+
+\definecolor{codegreen}{rgb}{0,0.5,0.2}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{codebg}{rgb}{0.96,0.96,0.96}
+
+\lstdefinestyle{pystyle}{
+    language=Python,
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{codegreen}\itshape,
+    stringstyle=\color{codepurple},
+    numbers=left,
+    numberstyle=\tiny\color{codegray},
+    stepnumber=1,
+    numbersep=8pt,
+    frame=single,
+    rulecolor=\color{codegray},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b,
+    % so Slovenian characters in comments don't break compilation:
+    literate={č}{{\v{c}}}1 {š}{{\v{s}}}1 {ž}{{\v{z}}}1
+             {Č}{{\v{C}}}1 {Š}{{\v{S}}}1 {Ž}{{\v{Z}}}1
+}
+\lstset{style=pystyle}
+
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+
+        % University and faculty
+        {\large Univerza v Ljubljani}\\[0.2cm]
+        {\large Fakulteta za matematiko in fiziko}\\[2cm]
+
+        % Optional faculty logo
+        % \includegraphics[width=0.3\textwidth]{logo.png}\\[1.5cm]
+
+        % Course name
+        {\Large \textbf{Predmet: Praktikum strojnega učenja v fiziki (2. stopnja)}}\\[2cm]
+
+        % Assignment title
+        {\Huge \textbf{Binarna klasifikacija resnosti  COVID-19 okužbe s pomočjo CT slik prsnega koša}}\\[0.5cm]
+        
+        {\Large 5. naloga}\\[2.5cm]
+
+        % Student information
+        {\large
+        \textbf{Študent:}\\
+        Nejc Funtek
+        }\\[1.5cm]
+
+        \vfill
+        % Lecturers
+        {\large
+        \textbf{Predavatelj:}\\
+        izr. prof. dr. Simon Čopar \\
+        \textbf{Asistent:}\\
+        asist. Žan Klaneček \\
+        }
+
+        \vfill
+
+        % Date
+        {\large Ljubljana, \today}
+
+    \end{center}
+\end{titlepage}
+\clearpage
+
+\newpage
+
+\section{Uvod}
+
+
+
+\end{document}

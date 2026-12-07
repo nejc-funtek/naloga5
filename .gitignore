@@ -2,3 +2,9 @@ trained_models/*
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+*.aux
+*.fdb_latexmk
+*.fls
+*out
+*synctex.gz
+report/*.log
