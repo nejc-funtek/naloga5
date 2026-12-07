@@ -100,7 +100,7 @@ class Training():
                     y_hat = torch.sigmoid(y_hat) # In training we are using BCEWithLogitsLoss for improved performance (sigmoid is already embedded), here we have to add it
                 
                 predictions.append(np.mean(y_hat.cpu().numpy())) # Calculate mean of 10 predictions
-                trues.append(int(y.cpu().numpy()[0]))
+                trues.append(int(y[0].item()))
         
             auc = roc_auc_score(trues, predictions)
             

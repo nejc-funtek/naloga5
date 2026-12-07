@@ -31,6 +31,12 @@ if __name__ == '__main__':
         sys.exit(f"Mapa '{path_to_model}' ze obstaja. Izberi drugo --run-name ali jo najprej izbrisi.")
     os.makedirs(path_to_model)
 
+<<<<<<< HEAD
+=======
+    main_path_to_data = "/data/PSUF_naloge/5-naloga/processed" # mapa v kateri se nahajajo vsi procesirani podatki
+    path_to_model = "trained_models/given_CNN" # mapa v katero se bo shranilo: utezi naucenega modela, auc in loss med ucenjem
+    
+>>>>>>> d461708 (server_execution_fixes)
     # Nalozimo sezname za ucno, validacijsko in testno mnozico
     with open(os.path.join(main_path_to_data, "train_info.json")) as f:
         train_info = json.load(f)
@@ -63,6 +69,11 @@ if __name__ == '__main__':
     # Utezi naucenega modela
     path_to_model_weights = os.path.join(path_to_model, "trained_model_weights.pth")
 
+<<<<<<< HEAD
+=======
+    os.makedirs(path_to_model, exist_ok=True)
+    
+>>>>>>> d461708 (server_execution_fixes)
     # Testiramo nas model na testni mnozici
     auc, fpr, tpr, thresholds, trues, predictions = TestClass.test(test_info, my_model, path_to_model_weights)
 

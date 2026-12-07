@@ -8,3 +8,4 @@ opencv-python-headless
 nibabel
 pynrrd
 captum
+ipykernel
