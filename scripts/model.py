@@ -15,11 +15,38 @@ def conv_block(c_in, c_out, kernel_size=(3,3), padding=(1,1), stride=(1,1)):
         nn.MaxPool2d(2),
     )
 
-class ModelCT(nn.Module):
+class ResnetPretrained(nn.Module):
     """Osnovna arhitektura iz navodil (baseline): ResNet18 + 1x1 konvolucija + globalni max pooling."""
     def __init__(self):
-        super(ModelCT, self).__init__()
-        self.backbone = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+        super(ResnetPretrained, self).__init__()
+        pretrained = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+        self.backbone = pretrained
+        self.backbone.conv1 = nn.Conv2d(1, 64, kernel_size=(7, 7), stride=(2, 2), padding=(3, 3), bias=False)
+        with torch.no_grad():
+            self.backbone.conv1.weight[:] = pretrained.conv1.weight.sum(dim=1, keepdim=True)
+        self.convolution2d = nn.Conv2d(512, 1, kernel_size=(1, 1), stride=(1, 1), bias=True)
+        self.fc_maxpool = nn.AdaptiveMaxPool2d((1, 1))
+
+    def forward(self, x):
+        x = self.backbone.conv1(x)
+        x = self.backbone.bn1(x)
+        x = self.backbone.relu(x)
+        x = self.backbone.maxpool(x)
+        x = self.backbone.layer1(x)
+        x = self.backbone.layer2(x)
+        x = self.backbone.layer3(x)
+        x = self.backbone.layer4(x)
+        x = self.convolution2d(x)
+        x = self.fc_maxpool(x)
+        x = torch.flatten(x, 1)
+
+        return x
+
+class ResnetUntrained(nn.Module):
+    """Osnovna arhitektura iz navodil (baseline): ResNet18 + 1x1 konvolucija + globalni max pooling, brez predtreniranih uteži."""
+    def __init__(self):
+        super(ResnetUntrained, self).__init__()
+        self.backbone = resnet18()
         self.backbone.conv1 = nn.Conv2d(1, 64, kernel_size=(7, 7), stride=(2, 2), padding=(3, 3), bias=False)
         self.convolution2d = nn.Conv2d(512, 1, kernel_size=(1, 1), stride=(1, 1), bias=True)
         self.fc_maxpool = nn.AdaptiveMaxPool2d((1, 1))
@@ -39,8 +66,7 @@ class ModelCT(nn.Module):
 
         return x
 
-
-class ModelCT_AvgPool(ModelCT):
+class Resnet_AvgPool(ResnetPretrained):
     """Kot baseline, le da namesto globalnega max poolinga uporabi globalni average pooling."""
     def __init__(self):
         super().__init__()
@@ -79,8 +105,8 @@ class CustomCNN(nn.Module):
 # Nove arhitekture dodaj kot nov razred in nov vnos tukaj; starih ne brisi,
 # sicer njihovih shranjenih utezi ni vec mogoce nalozit.
 MODELS = {
-    "baseline": ModelCT,
-    "avgpool": ModelCT_AvgPool,
+    "ResNet_untrained": ResnetUntrained,
+    "ResNet_pretrained": ResnetPretrained,
     "custom": CustomCNN
 }
 
