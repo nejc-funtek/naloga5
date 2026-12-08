@@ -19,11 +19,13 @@ class ResnetPretrained(nn.Module):
     """Osnovna arhitektura iz navodil (baseline): ResNet18 + 1x1 konvolucija + globalni max pooling."""
     def __init__(self):
         super(ResnetPretrained, self).__init__()
-        pretrained = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
-        self.backbone = pretrained
+        self.backbone = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
+        # Predtrenirane RGB filtre (64,3,7,7) sestejemo po kanalih -> (64,1,7,7). Za sivinsko sliko (R=G=B)
+        # tak filter da enak odziv kot originalni. Utezi moramo prebrati PRED zamenjavo conv1.
+        rgb_weights = self.backbone.conv1.weight.detach().clone()
         self.backbone.conv1 = nn.Conv2d(1, 64, kernel_size=(7, 7), stride=(2, 2), padding=(3, 3), bias=False)
         with torch.no_grad():
-            self.backbone.conv1.weight[:] = pretrained.conv1.weight.sum(dim=1, keepdim=True)
+            self.backbone.conv1.weight.copy_(rgb_weights.sum(dim=1, keepdim=True))
         self.convolution2d = nn.Conv2d(512, 1, kernel_size=(1, 1), stride=(1, 1), bias=True)
         self.fc_maxpool = nn.AdaptiveMaxPool2d((1, 1))
 
@@ -121,14 +123,17 @@ def build_model(name):
 def load_trained_model(model_folder, device):
     """Nalozi nauceni model iz mape runa: arhitekturo prebere iz config.json, utezi iz trained_model_weights.pth.
 
-    Za stare rune brez config.json predpostavi model 'baseline'.
+    Za stare rune brez config.json (ali s starim imenom 'baseline') uporabi ResNet_pretrained,
+    ki ima enako zgradbo, zato se utezi nalozijo pravilno.
     """
     config_path = os.path.join(model_folder, "config.json")
     if os.path.exists(config_path):
         with open(config_path) as f:
             model_name = json.load(f)["model"]
     else:
-        model_name = "baseline"
+        model_name = "ResNet_pretrained"
+    if model_name == "baseline":
+        model_name = "ResNet_pretrained"
 
     model = build_model(model_name)
     model.to(device)

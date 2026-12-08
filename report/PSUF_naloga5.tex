@@ -22,6 +22,8 @@
 \usepackage{natbib}
 \usepackage{fullpage}
 
+\sisetup{output-decimal-marker={,}}
+
 \graphicspath{{../figures/}}
 
 \DeclareGraphicsExtensions{{.jpg},{.png},{.pdf}}
@@ -117,18 +119,20 @@
 
 \section{Uvod}
 
-Pri tej nalogi bomo izdelali klasifikator, ki bo na podlagi CT-slik pljuč določil resnost okužbe z virusom COVID-19. CT ali računalniška tomografija je tehnika medicinskega slikanja z rentgensko svetlobo. Iz projekcij prepuščene svetlobe v vseh smereh lahko rekonstruiramo atenuacijski koeficient posameznih tkiv. Ta je v prvem približku odvisen predvsem od gostote, zato dobimo sliko, ki nam ponazarja različna tkiva. Enote v katerih je naveden atenuacijski koeficient se imenujejo Hounsfeldove enote in so podane relativno glede na atenuacijo v vodi. Izračunamo jih po enačbi:
+Pri tej nalogi bomo izdelali klasifikator, ki bo na podlagi CT-slik pljuč določil resnost okužbe z virusom COVID-19. CT ali računalniška tomografija je tehnika medicinskega slikanja z rentgensko svetlobo. Iz projekcij prepuščene svetlobe v vseh smereh lahko rekonstruiramo atenuacijski koeficient posameznih tkiv. Ta je odvisen predvsem od gostote tkiva (v manjši meri tudi od njegove atomske sestave in energije sevanja), zato dobimo sliko, na kateri lahko ločimo različna tkiva. Enote, v katerih je podan atenuacijski koeficient, se imenujejo Hounsfieldove enote in so podane relativno glede na atenuacijo vode in zraka. Izračunamo jih po enačbi:
 
 \begin{equation*}
-    HU = 1000 \cdot \frac{\mu - \mu_{H_2 O}}{\mu_{H_2 O} - \mu_{air}}
+    \mathrm{HU} = 1000 \cdot \frac{\mu - \mu_{\mathrm{H_2O}}}{\mu_{\mathrm{H_2O}} - \mu_{\mathrm{zrak}}}
 \end{equation*}
 
-Diagnostična vrednost CT slik je velika, saj so slike natančne, cena, ki jo pri tem plačamo pa je izpostavljenost preiskovanca ionizirajočemu sevanju.
+Voda ima tako vrednost \SI{0}{HU}, zrak \SI{-1000}{HU}, kosti pa od nekaj sto do več kot \SI{1000}{HU}. Zdravo pljučno tkivo, ki je večinoma napolnjeno z zrakom, ima vrednosti okoli \SI{-800}{HU}. Vnetne spremembe pljuč zato na CT sliki vidimo kot območja povečane gostote.
+
+Diagnostična vrednost CT slik je velika, saj so slike natančne. Cena, ki jo pri tem plačamo, je izpostavljenost preiskovanca ionizirajočemu sevanju.
 
 \section{Podatki}
-V nalogi so na voljo prečiščeni (odstranjene slabo kvalitetne CT slike in zmerne okužbe) podatki iz
+V nalogi so na voljo prečiščeni podatki iz
 ruske prosto-dostopne baze MOSMED. Gre za anonimizirane CT slike prsnega koša, zajete med
-marcem in aprilom 2020 (prvi val epidemije). V našem vzorcu je 452 pacientov, 42 \% moških, 56 \% žensk in 2 \% oseb neznanega spola. Starost pacientov je v intervalu med 18 in 97 let, s povprečno starostjo 47
+marcem in aprilom 2020 (prvi val epidemije). Odstranjene so bile slabo kvalitetne CT slike in zmerne okužbe. V našem vzorcu je 452 pacientov, 42 \% moških, 56 \% žensk in 2 \% oseb neznanega spola. Starost pacientov je v intervalu med 18 in 97 let, s povprečno starostjo 47
 let. Pri tem ima 226 pacientov blago (ang. mild) COVID-19 okužbo in 226
 pacientov z hudo (ang. severe) COVID-19 okužbo. Resnost COVID-19 okužbe je bila ocenjena glede
 na ročno radiološko oceno CT znakov in klinične podatke.
@@ -136,27 +140,103 @@ na ročno radiološko oceno CT znakov in klinične podatke.
 Znaki blagega tipa okužbe so:
 
 \begin{itemize}
-    \item $T < 38.0 °C$ (telesna temperatura)
-    \item $RR < 20/min$ (hitrost dihanja)
-    \item $SpO_2 > 95 \%$ (periferna kapilarna nasičenost s kisikom)
-    \item prisotnost mlečnega stekla (ang. Ground Glass Opacities)
-    \item prizadetost pljučnega parenhima (manjša od 25 \%)
+    \item $T < \SI{38,0}{\celsius}$ (telesna temperatura)
+    \item $\mathrm{RR} < 20/\mathrm{min}$ (hitrost dihanja)
+    \item $\mathrm{SpO_2} > \SI{95}{\percent}$ (periferna kapilarna nasičenost s kisikom)
+    \item prisotnost mlečnega stekla (ang. ground glass opacities)
+    \item prizadetost pljučnega parenhima, manjša od \SI{25}{\percent}
 \end{itemize}
 
 Resen tip okužbe pa se kaže v:
 
 \begin{itemize}
-    \item $T > 38.5 °C$ (telesna temperatura)
-    \item $RR > 30/min$ (hitrost dihanja)
-    \item $SpO_2 < 95 \%$ (periferna kapilarna nasičenost s kisikom)
-    \item $FiO_2 < 300 mmHg$ (delež vdihnjenega kisika)
-    \item prisotnost mlečnega stekla (ang. Ground Glass Opacities)
-    \item prizadetost pljučnega parenhima (večja od 50 \%)
+    \item $T > \SI{38,5}{\celsius}$ (telesna temperatura)
+    \item $\mathrm{RR} > 30/\mathrm{min}$ (hitrost dihanja)
+    \item $\mathrm{SpO_2} < \SI{95}{\percent}$ (periferna kapilarna nasičenost s kisikom)
+    \item $\mathrm{PaO_2}/\mathrm{FiO_2} < \SI{300}{mmHg}$ (razmerje med delnim tlakom kisika v arterijski krvi in deležem kisika v vdihanem zraku)
+    \item prisotnost mlečnega stekla (ang. ground glass opacities)
+    \item prizadetost pljučnega parenhima, večja od \SI{50}{\percent}
     \item pulmonarne konsolidacije
 \end{itemize}
 
+\section{Vrednotenje modelov: krivulja ROC in AUC}
+
+Model za vsako vhodno rezino vrne realno število $z$ (logit), ki ga s sigmoidno funkcijo $\sigma(z) = 1/(1+e^{-z})$ pretvorimo v verjetnost, da rezina pripada pacientu s hudo okužbo. Ker za vsakega pacienta v validacijski in testni množici uporabimo 10 centralnih rezin, končno oceno pacienta $s$ dobimo kot povprečje verjetnosti posameznih rezin:
+\begin{equation}
+    s = \frac{1}{10}\sum_{k=1}^{10} \sigma(z_k).
+\end{equation}
+Hudo okužbo obravnavamo kot pozitivni razred ($y=1$), blago pa kot negativni razred ($y=0$).
+
+Ocena $s$ je zvezna, za diagnozo pa potrebujemo binarno odločitev. Zato izberemo prag $t$ in pacienta razvrstimo med hude primere, če je $s \geq t$. Za izbrani prag preštejemo pravilno pozitivno razvrščene primere (TP -- hude okužbe, prepoznane kot hude), lažno negativne (FN -- hude okužbe, razvrščene kot blage), lažno pozitivne (FP -- blage okužbe, razvrščene kot hude) in pravilne negativne (TN). Iz njih izračunamo delež pravilno pozitivnih (ang. true positive rate) oziroma občutljivost ter delež lažno pozitivnih (ang. false positive rate):
+\begin{equation}
+    \mathrm{TPR}(t) = \frac{TP}{TP + FN}, \qquad \mathrm{FPR}(t) = \frac{FP}{FP + TN}.
+\end{equation}
+TPR pove, kolikšen del pacientov s hudo okužbo model pravilno prepozna, FPR pa, kolikšen del pacientov z blago okužbo napačno označi kot hude primere. Velja $\mathrm{FPR} = 1 - \text{TPR}$.
+
+Izbira praga je kompromis: z nižanjem praga prepoznamo več hudih primerov (TPR naraste), a hkrati sprožimo več lažnih alarmov (FPR naraste). Krivulja ROC (ang. receiver operating characteristic) prikazuje to odvisnost za vse možne pragove. Sestavljajo jo točke $\left(\mathrm{FPR}(t), \mathrm{TPR}(t)\right)$, ko prag $t$ spreminjamo od 1 do 0. Pri $t=1$ nobenega pacienta ne razvrstimo med hude primere, zato se krivulja začne v točki $(0,0)$, pri $t=0$ pa med hude razvrstimo vse paciente, zato se konča v točki $(1,1)$. Pri idealnem klasifikatorju obstaja prag, pri katerem prepoznamo vse hude primere brez lažnih alarmov, zato njegova krivulja poteka skozi točko $(0,1)$. Krivulja klasifikatorja, ki naključno ugiba, pa leži na diagonali $\mathrm{TPR} = \mathrm{FPR}$.
+
+Krivuljo ROC povzamemo z enim samim številom, ploščino pod krivuljo (ang. area under the curve, AUC):
+\begin{equation}
+    \mathrm{AUC} = \int_0^1 \mathrm{TPR} \; \mathrm{d}(\mathrm{FPR}).
+\end{equation}
+AUC ima nazorno verjetnostno interpretacijo: enaka je verjetnosti, da model naključno izbranemu pacientu s hudo okužbo pripiše višjo oceno kot naključno izbranemu pacientu z blago okužbo,
+\begin{equation}
+    \mathrm{AUC} = P\left(s_{\text{huda}} > s_{\text{blaga}}\right).
+\end{equation}
+Popoln klasifikator ima tako $\mathrm{AUC} = 1$, naključno ugibanje $\mathrm{AUC} = 0{,}5$, vrednost pod $0{,}5$ pa pomeni, da model sistematično zamenjuje razreda. AUC torej meri, kako dobro model razvrsti paciente po resnosti okužbe, in ni odvisna od izbire praga. To je pri medicinski diagnostiki zaželeno, saj je primeren prag odvisen od klinične uporabe -- pogosto raje sprejmemo več lažnih alarmov, da bi spregledali čim manj hudih primerov.
+
+Med učenjem po vsaki epohi izračunamo AUC na validacijski množici in shranimo uteži modela z najvišjo validacijsko vrednostjo. Tudi pri primerjavi različnih arhitektur in hiperparametrov se odločamo na podlagi validacijskega AUC. Testno množico uporabimo le za končno oceno uspešnosti izbranih modelov, zato ta ocena ni pristransko optimistična.
+
 \section{Lastni model CNN}
 
-Za začetek bomo poskusili natrenirati lastni model konvolucijske nevronske mreže. 
+Za začetek bomo poskusili natrenirati lastno konvolucijsko nevronsko mrežo. Sestavljena bo iz nekaj zaporednih konvolucijskih blokov in klasifikatorja iz gosto povezanih plasti.
+
+Osnovni gradnik mreže je konvolucijski blok, ki ga sestavljajo naslednje zaporedne operacije:
+
+\begin{itemize}
+    \item \textbf{Konvolucija}, določena s številom filtrov, velikostjo jedra, robnim dopolnjevanjem (ang. padding) in korakom (ang. stride). Korak pove, za koliko pikslov filter premaknemo med zaporednima legama. Uporabimo jedra velikosti $3 \times 3$, dopolnjevanje 1 in korak 1, zato konvolucija višine in širine slike ne spremeni.
+    \item \textbf{Paketna normalizacija} (ang. batch normalization), ki izhod vsakega filtra normalizira na povprečje 0 in varianco 1 glede na trenutni paket slik, nato pa ga skalira in premakne z dvema naučljivima parametroma. S tem stabiliziramo in pospešimo učenje.
+    \item \textbf{Aktivacijska funkcija} ReLU, $f(x) = \max(0, x)$, ki v mrežo vnese nelinearnost.
+    \item \textbf{Zgoščevanje} (ang. max pooling) z oknom $2 \times 2$, ki iz vsakega okna obdrži največjo vrednost in s tem višino in širino slike razpolovi.
+\end{itemize}
+
+Mrežo sestavimo iz petih takih blokov. Rezino velikosti $512 \times 512$ z enim kanalom preslikajo v mape značilk naslednjih velikosti (višina, širina, število filtrov):
+\begin{gather*}
+    (512, 512, 1) \rightarrow (256, 256, 16) \rightarrow (128, 128, 32) \\
+    \rightarrow (64, 64, 64) \rightarrow (32, 32, 128) \rightarrow (16, 16, 256)
+\end{gather*}
+Velikost \enquote{slike} se z vsakim blokom razpolovi, število filtrov pa podvoji. Prvi bloki zaznavajo preproste lokalne vzorce, kot so robovi in teksture. Globlji bloki imajo večje receptivno polje, saj vsak njihov nevron prek prejšnjih plasti \enquote{vidi} večji del vhodne rezine, zato lahko te vzorce združujejo v kompleksnejše strukture.
+
+Konvolucijskim blokom sledi globalno povprečevanje (ang. global average pooling), ki vsako od 256 map velikosti $16 \times 16$ nadomesti z njeno povprečno vrednostjo. Tako dobimo vektor značilk dolžine 256, katerega komponente povedo, kako izrazito so posamezne značilke prisotne na celotni rezini. V primerjavi s sploščenjem celotnih map v vektor dolžine $16 \cdot 16 \cdot 256 = 65\,536$ s tem močno zmanjšamo število parametrov v gosto povezanih plasteh, model pa postane neodvisen od velikosti vhodne slike.
+
+Vektor značilk nato posredujemo klasifikatorju, ki ga prek ene skrite gosto povezane plasti s 64 nevroni in aktivacijsko funkcijo ReLU preslika v en sam izhod. Ta je realno število (logit), ki ga v verjetnost pretvorimo s sigmoidno funkcijo. Med učenjem pred obema gosto povezanima plastema uporabimo izpuščanje (ang. dropout): izhode naključno izbranega deleža nevronov (\SI{50}{\percent} pred skrito plastjo in \SI{30}{\percent} pred izhodno) postavimo na 0, preostale pa ustrezno povečamo. Ker je izbor pri vsakem prehodu drugačen, se klasifikator ne more zanašati na posamezne značilke oziroma filtre, kar zmanjša prekomerno prilagajanje učnim podatkom (ang. overfitting). Pri vrednotenju je izpuščanje izklopljeno.
+
+Celoten model ima približno \num{409000} naučljivih parametrov, kar je za naš razmeroma majhen nabor podatkov primerna velikost.
+
+\section{Adaptacija mreže ResNet18}
+
+Da bi pospešili učenje in se skušali izogniti prekomernemu prilagajanju na omejeni množici slik, lahko uporabimo tudi drugačen pristop, imenovan prenos učenja (ang. transfer learning). Vzamemo uveljavljeno konvolucijsko mrežo, kot je ResNet, ki je že naučena na veliki množici slik, in jo prilagodimo za naš problem klasifikacije. Model ResNet je bil naučen za razvrščanje slik iz baze ImageNet (približno 1,2 milijona fotografij iz 1000 razredov), ki nima neposredne povezave z medicinskimi slikami. Vendar se začetne plasti konvolucijskih mrež naučijo zelo splošnih značilk, kot so robovi, koti in teksture, ki so uporabne tudi pri drugačnih slikah. Zato si obetamo, da bomo z dobrim izhodiščem in razmeroma malo podatki dosegli boljše rezultate kot z lastno arhitekturo, naučeno iz nič.
+
+\subsection*{Zgradba mreže ResNet18}
+
+Kako je zgrajena mreža ResNet18, ki smo jo izbrali za ogrodje? Na začetku je konvolucija s 64 filtri velikosti $7 \times 7$ in korakom 2, ki ji sledijo paketna normalizacija, ReLU in zgoščevanje z oknom $3 \times 3$ in korakom 2. Nato sledijo štiri stopnje, vsaka iz dveh osnovnih blokov (ang. basic block). Osnovni blok sestavljata dve konvoluciji z jedrom $3 \times 3$, vsaki pa sledi paketna normalizacija. Število filtrov je v posameznih stopnjah 64, 128, 256 in 512. Na začetku druge, tretje in četrte stopnje ima prva konvolucija korak 2, zato se tam velikost map značilk razpolovi. Mreža ima tako 17 konvolucijskih plasti in eno gosto povezano plast na koncu, od tod ime ResNet18. V originalni mreži 512 map značilk na koncu s povprečenjem preslikamo v vektor značilk, iz katerega gosto povezana plast izračuna ocene za 1000 razredov.
+
+Posebnost arhitektur ResNet so preskočne povezave (ang. skip connections). Vhod $\mathbf{x}$ vsakega osnovnega bloka se prišteje izhodu njegove druge konvolucije:
+\begin{equation}
+    \mathbf{y} = \mathrm{ReLU}\left(F(\mathbf{x}) + \mathbf{x}\right),
+\end{equation}
+kjer $F$ označuje obe konvoluciji bloka. Kjer se število filtrov podvoji in velikost razpolovi, gre $\mathbf{x}$ pred seštevanjem še skozi konvolucijo $1 \times 1$ s korakom 2, da se oblike ujemajo. Blok se mora tako naučiti le popravka $F(\mathbf{x})$ glede na vhod, gradient pa se lahko prek preskočnih povezav neposredno prenaša proti začetnim plastem. To omili problem izginjajočih gradientov in omogoča učenje globokih mrež.
+
+\subsection*{Prilagoditev za naš problem}
+
+Mrežo ResNet18 smo za klasifikacijo CT rezin prilagodili na dveh mestih:
+\begin{itemize}
+    \item \textbf{Vhod.} Mreža je naučena na barvnih slikah s tremi kanali (RGB), naše rezine pa imajo en sam kanal. Prvo konvolucijo zato zamenjamo z enako konvolucijo z enim vhodnim kanalom. Njene uteži inicializiramo kot vsoto predtreniranih uteži po vseh treh barvnih kanalih: za sivinsko sliko, pri kateri velja $R = G = B$, tak filter da enak odziv kot originalni, zato ohranimo tudi naučeno znanje prve plasti.
+    \item \textbf{Izhod.} Povprečenje in končno gosto povezano plast odstranimo. Namesto njiju na 512 map značilk velikosti $16 \times 16$ uporabimo konvolucijo $1 \times 1$ z enim filtrom. Ta je enakovredna gosto povezani plasti, ki jo uporabimo na vsakem od $16 \times 16$ položajev posebej, zato dobimo mapo ocen resnosti za posamezne predele rezine. Iz nje z globalnim zgoščevanjem (ang. global max pooling) vzamemo največjo vrednost: rezina je ocenjena tako resno, kot njen najbolj prizadeti predel. Izhod je, kot pri lastnem modelu, logit.
+\end{itemize}
+Ker so vse preostale operacije konvolucije in zgoščevanja, model sprejme slike poljubne velikosti. Mreža velikost slike skupno zmanjša za faktor 32, zato rezino velikosti $512 \times 512$ preslika v mape velikosti $16 \times 16$. Model ima približno 11,2 milijona parametrov, torej skoraj 30-krat več kot naš lastni model.
+
+Da bi ocenili, koliko k uspešnosti prispeva predhodno učenje na bazi ImageNet, primerjamo dve različici modela z enako zgradbo: pri prvi uteži inicializiramo s predtreniranimi vrednostmi, pri drugi pa naključno.
+
 
 \end{document}

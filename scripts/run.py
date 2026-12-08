@@ -11,10 +11,10 @@ import numpy as np
 if __name__ == '__main__':
 
     # Primer uporabe (iz korenske mape repozitorija):
-    #   python -m scripts.run --model baseline --run-name baseline_lr2e-4
+    #   python -m scripts.run --model ResNet_pretrained --run-name resnet_pretrained_lr2e-4
     #   python -m scripts.run --model avgpool --run-name avgpool_lr1e-3 --lr 1e-3
     parser = argparse.ArgumentParser(description="Ucenje in testiranje modela za klasifikacijo resnosti COVID-19.")
-    parser.add_argument("--model", choices=list(MODELS), default="baseline", help="arhitektura iz scripts/model.py")
+    parser.add_argument("--model", choices=list(MODELS), default="ResNet_pretrained", help="arhitektura iz scripts/model.py")
     parser.add_argument("--run-name", required=True, help="ime mape v trained_models/, kamor se shrani rezultat")
     parser.add_argument("--lr", type=float, default=0.2e-3, help="learning rate")
     parser.add_argument("--weight-decay", type=float, default=0.0001, help="weight decay")
