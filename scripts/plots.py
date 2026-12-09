@@ -18,7 +18,7 @@ def plot_loss(losses, title="Učna izguba"):
     plt.show()
 
 def plot_roc(fpr, tpr, title='ROC krivulja'):
-    plt.scatter(fpr, tpr, label='model')
+    plt.step(fpr, tpr, label='model')
     plt.xlabel('False Positive Rate')
     plt.ylabel('True Positive Rate')
     plt.plot(np.array([0, 1]), np.array([0, 1]), linestyle='dashed', color='k', label='ugibanje')
@@ -27,11 +27,11 @@ def plot_roc(fpr, tpr, title='ROC krivulja'):
     plt.title(title)
     plt.show()
 
-def plot_histograms(predictions, trues, title='Histogram napovedi glede na pravo vrednost'):
+def plot_histograms(predictions, trues, bins=20, title='Histogram napovedi glede na pravo vrednost'):
     p, y = np.array(predictions), np.array(trues)
 
-    plt.hist(p[y == 0], bins=20, range=(0, 1), alpha=0.6, label="blaga")
-    plt.hist(p[y == 1], bins=20, range=(0, 1), alpha=0.6, label="huda")
+    plt.hist(p[y == 0], bins=bins, range=(0, 1), alpha=0.6, label="blaga")
+    plt.hist(p[y == 1], bins=bins, range=(0, 1), alpha=0.6, label="huda")
     plt.legend()
     plt.title(title)
     plt.show()
