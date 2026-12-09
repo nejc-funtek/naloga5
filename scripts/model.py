@@ -109,6 +109,7 @@ class CustomCNN(nn.Module):
 MODELS = {
     "ResNet_untrained": ResnetUntrained,
     "ResNet_pretrained": ResnetPretrained,
+    "ResNet_avgpool": Resnet_AvgPool,
     "custom": CustomCNN
 }
 
