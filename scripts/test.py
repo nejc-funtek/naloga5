@@ -8,13 +8,14 @@ class Testing():
     def __init__(self, main_path_to_data):
         self.main_path_to_data = main_path_to_data
         
-    def test(self, test_info, model, path_to_model_weights):
+    def test(self, test_info, model, path_to_model_weights, transform=None):
         """Function for testing the model on test_info.
 
         Args:
             test_info (list): list of paths to 10 central slices per patient (ordered)
             model (nn.Module): architecture of the model
             path_to_model_weights (string): absolute path to the model weights
+            transform (callable, optional): f(img, n) -> img applied to each test image (robustness tests)
 
         Returns:
             auc (float): AUC calculated on test set
@@ -31,7 +32,7 @@ class Testing():
         model.eval()
         
         # 2. Create datalodaer
-        test_datareader = DataReader(self.main_path_to_data, test_info)
+        test_datareader = DataReader(self.main_path_to_data, test_info, transform=transform)
         test_generator = DataLoader(test_datareader, batch_size=10, shuffle=False, pin_memory = True, num_workers=2)
 
         # 3. Calculate metrics

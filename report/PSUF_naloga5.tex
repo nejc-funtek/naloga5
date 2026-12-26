@@ -134,7 +134,7 @@ V nalogi so na voljo prečiščeni podatki iz
 ruske prosto-dostopne baze MOSMED. Gre za anonimizirane CT slike prsnega koša, zajete med
 marcem in aprilom 2020 (prvi val epidemije). Odstranjene so bile slabo kvalitetne CT slike in zmerne okužbe. V našem vzorcu je 452 pacientov, 42 \% moških, 56 \% žensk in 2 \% oseb neznanega spola. Starost pacientov je v intervalu med 18 in 97 let, s povprečno starostjo 47
 let. Pri tem ima 226 pacientov blago (ang. mild) COVID-19 okužbo in 226
-pacientov z hudo (ang. severe) COVID-19 okužbo. Resnost COVID-19 okužbe je bila ocenjena glede
+pacientov hudo (ang. severe) COVID-19 okužbo. Resnost COVID-19 okužbe je bila ocenjena glede
 na ročno radiološko oceno CT znakov in klinične podatke.
 
 Znaki blagega tipa okužbe so:
@@ -159,6 +159,23 @@ Resen tip okužbe pa se kaže v:
     \item pulmonarne konsolidacije
 \end{itemize}
 
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{mild_infection.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{severe_infection.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Primera prerezov CT-slik pljuč z blago (a) in hudo oz. resno (b) okužbo s COVID-19.}
+    \label{infection_examples}
+\end{figure}
+
 \section{Vrednotenje modelov: krivulja ROC in AUC}
 
 Model za vsako vhodno rezino vrne realno število $z$ (logit), ki ga s sigmoidno funkcijo $\sigma(z) = 1/(1+e^{-z})$ pretvorimo v verjetnost, da rezina pripada pacientu s hudo okužbo. Ker za vsakega pacienta v validacijski in testni množici uporabimo 10 centralnih rezin, končno oceno pacienta $s$ dobimo kot povprečje verjetnosti posameznih rezin:
@@ -167,11 +184,11 @@ Model za vsako vhodno rezino vrne realno število $z$ (logit), ki ga s sigmoidno
 \end{equation}
 Hudo okužbo obravnavamo kot pozitivni razred ($y=1$), blago pa kot negativni razred ($y=0$).
 
-Ocena $s$ je zvezna, za diagnozo pa potrebujemo binarno odločitev. Zato izberemo prag $t$ in pacienta razvrstimo med hude primere, če je $s \geq t$. Za izbrani prag preštejemo pravilno pozitivno razvrščene primere (TP -- hude okužbe, prepoznane kot hude), lažno negativne (FN -- hude okužbe, razvrščene kot blage), lažno pozitivne (FP -- blage okužbe, razvrščene kot hude) in pravilne negativne (TN). Iz njih izračunamo delež pravilno pozitivnih (ang. true positive rate) oziroma občutljivost ter delež lažno pozitivnih (ang. false positive rate):
+Ocena $s$ je zvezna, za diagnozo pa potrebujemo binarno odločitev. Zato izberemo prag $t$ in pacienta razvrstimo med hude primere, če je $s \geq t$. Za izbrani prag preštejemo pravilno pozitivno razvrščene primere (TP -- hude okužbe, prepoznane kot hude), lažno negativne (FN -- hude okužbe, razvrščene kot blage), lažno pozitivne (FP -- blage okužbe, razvrščene kot hude) in pravilno negativne (TN). Iz njih izračunamo delež pravilno pozitivnih (ang. true positive rate) oziroma občutljivost ter delež lažno pozitivnih (ang. false positive rate):
 \begin{equation}
     \mathrm{TPR}(t) = \frac{TP}{TP + FN}, \qquad \mathrm{FPR}(t) = \frac{FP}{FP + TN}.
 \end{equation}
-TPR pove, kolikšen del pacientov s hudo okužbo model pravilno prepozna, FPR pa, kolikšen del pacientov z blago okužbo napačno označi kot hude primere. Velja $\mathrm{FPR} = 1 - \text{TPR}$.
+TPR pove, kolikšen del pacientov s hudo okužbo model pravilno prepozna, FPR pa, kolikšen del pacientov z blago okužbo napačno označi kot hude primere. Delež pravilno razvrščenih pacientov z blago okužbo imenujemo specifičnost.
 
 Izbira praga je kompromis: z nižanjem praga prepoznamo več hudih primerov (TPR naraste), a hkrati sprožimo več lažnih alarmov (FPR naraste). Krivulja ROC (ang. receiver operating characteristic) prikazuje to odvisnost za vse možne pragove. Sestavljajo jo točke $\left(\mathrm{FPR}(t), \mathrm{TPR}(t)\right)$, ko prag $t$ spreminjamo od 1 do 0. Pri $t=1$ nobenega pacienta ne razvrstimo med hude primere, zato se krivulja začne v točki $(0,0)$, pri $t=0$ pa med hude razvrstimo vse paciente, zato se konča v točki $(1,1)$. Pri idealnem klasifikatorju obstaja prag, pri katerem prepoznamo vse hude primere brez lažnih alarmov, zato njegova krivulja poteka skozi točko $(0,1)$. Krivulja klasifikatorja, ki naključno ugiba, pa leži na diagonali $\mathrm{TPR} = \mathrm{FPR}$.
 
@@ -185,6 +202,18 @@ AUC ima nazorno verjetnostno interpretacijo: enaka je verjetnosti, da model nakl
 \end{equation}
 Popoln klasifikator ima tako $\mathrm{AUC} = 1$, naključno ugibanje $\mathrm{AUC} = 0{,}5$, vrednost pod $0{,}5$ pa pomeni, da model sistematično zamenjuje razreda. AUC torej meri, kako dobro model razvrsti paciente po resnosti okužbe, in ni odvisna od izbire praga. To je pri medicinski diagnostiki zaželeno, saj je primeren prag odvisen od klinične uporabe -- pogosto raje sprejmemo več lažnih alarmov, da bi spregledali čim manj hudih primerov.
 
+Kadar potrebujemo konkretno razvrstitev pacientov, na primer za izračun občutljivosti in specifičnosti, moramo prag kljub temu izbrati. Uporabili bomo Youdenov indeks, ki je za vsak prag definiran kot
+\begin{equation}
+    J(t) = \mathrm{TPR}(t) - \mathrm{FPR}(t) = \text{občutljivost}(t) + \text{specifičnost}(t) - 1,
+\end{equation}
+za optimalni prag pa izberemo tistega, pri katerem je Youdenov indeks največji:
+\begin{equation}
+    t^* = \arg\max_t J(t).
+\end{equation}
+Youdenov indeks ima preprosto grafično predstavitev. Diagonala $\mathrm{TPR} = \mathrm{FPR}$ ustreza naključnemu ugibanju, zato je $J(t)$ ravno navpična razdalja točke $\left(\mathrm{FPR}(t), \mathrm{TPR}(t)\right)$ na krivulji ROC nad diagonalo. Optimalni prag $t^*$ torej ustreza točki krivulje ROC, ki leži najvišje nad diagonalo. V tej točki se krivulje dotika premica s smernim koeficientom 1, ki je vzporedna diagonali. Indeks zavzema vrednosti od $J = 0$ (naključno ugibanje, točka na diagonali) do $J = 1$ (popolna razvrstitev, točka $(0,1)$).
+
+Youdenov indeks obe vrsti napak obravnava kot enako pomembni: zmanjšanje deleža spregledanih hudih primerov za nekaj odstotkov je enako vredno kot enako zmanjšanje deleža lažnih alarmov. Ker sta v naših podatkih razreda enako velika, je delež pravilno razvrščenih pacientov enak $\left(1 + J\right)/2$, zato prag $t^*$ hkrati maksimizira tudi točnost klasifikacije. V klinični praksi bi bil lahko primernejši prag, ki zagotavlja predpisano minimalno občutljivost, saj je spregledan hud primer običajno hujša napaka kot lažni alarm.
+
 Med učenjem po vsaki epohi izračunamo AUC na validacijski množici in shranimo uteži modela z najvišjo validacijsko vrednostjo. Tudi pri primerjavi različnih arhitektur in hiperparametrov se odločamo na podlagi validacijskega AUC. Testno množico uporabimo le za končno oceno uspešnosti izbranih modelov, zato ta ocena ni pristransko optimistična.
 
 \section{Lastni model CNN}
@@ -194,7 +223,7 @@ Za začetek bomo poskusili natrenirati lastno konvolucijsko nevronsko mrežo. Se
 Osnovni gradnik mreže je konvolucijski blok, ki ga sestavljajo naslednje zaporedne operacije:
 
 \begin{itemize}
-    \item \textbf{Konvolucija}, določena s številom filtrov, velikostjo jedra, robnim dopolnjevanjem (ang. padding) in korakom (ang. stride). Korak pove, za koliko pikslov filter premaknemo med zaporednima legama. Uporabimo jedra velikosti $3 \times 3$, dopolnjevanje 1 in korak 1, zato konvolucija višine in širine slike ne spremeni.
+    \item \textbf{Konvolucija}, določena s številom filtrov, velikostjo jedra, robnim dopolnjevanjem (ang. padding) in korakom (ang. stride). Uporabimo jedra velikosti $3 \times 3$, dopolnjevanje 1 in korak 1, zato konvolucija višine in širine slike ne spremeni.
     \item \textbf{Paketna normalizacija} (ang. batch normalization), ki izhod vsakega filtra normalizira na povprečje 0 in varianco 1 glede na trenutni paket slik, nato pa ga skalira in premakne z dvema naučljivima parametroma. S tem stabiliziramo in pospešimo učenje.
     \item \textbf{Aktivacijska funkcija} ReLU, $f(x) = \max(0, x)$, ki v mrežo vnese nelinearnost.
     \item \textbf{Zgoščevanje} (ang. max pooling) z oknom $2 \times 2$, ki iz vsakega okna obdrži največjo vrednost in s tem višino in širino slike razpolovi.
@@ -212,6 +241,24 @@ Konvolucijskim blokom sledi globalno povprečevanje (ang. global average pooling
 Vektor značilk nato posredujemo klasifikatorju, ki ga prek ene skrite gosto povezane plasti s 64 nevroni in aktivacijsko funkcijo ReLU preslika v en sam izhod. Ta je realno število (logit), ki ga v verjetnost pretvorimo s sigmoidno funkcijo. Med učenjem pred obema gosto povezanima plastema uporabimo izpuščanje (ang. dropout): izhode naključno izbranega deleža nevronov (\SI{50}{\percent} pred skrito plastjo in \SI{30}{\percent} pred izhodno) postavimo na 0, preostale pa ustrezno povečamo. Ker je izbor pri vsakem prehodu drugačen, se klasifikator ne more zanašati na posamezne značilke oziroma filtre, kar zmanjša prekomerno prilagajanje učnim podatkom (ang. overfitting). Pri vrednotenju je izpuščanje izklopljeno.
 
 Celoten model ima približno \num{409000} naučljivih parametrov, kar je za naš razmeroma majhen nabor podatkov primerna velikost.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{custom_loss.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{custom_aucs.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Funkcija izgube na učni množici in pa AUC na validacijski množici po epohah za lastno arhitekturo klasifikacijskega modela. Uporabljeni parametri: lr = 0.001, multiplicator = 0.9}
+    \label{custom_train}
+\end{figure}
+
 
 \section{Adaptacija mreže ResNet18}
 
@@ -238,5 +285,220 @@ Ker so vse preostale operacije konvolucije in zgoščevanja, model sprejme slike
 
 Da bi ocenili, koliko k uspešnosti prispeva predhodno učenje na bazi ImageNet, primerjamo dve različici modela z enako zgradbo: pri prvi uteži inicializiramo s predtreniranimi vrednostmi, pri drugi pa naključno.
 
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_untr_loss.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_untr_aucs.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Funkcija izgube na učni množici in pa AUC na validacijski množici po epohah za model na podlagi ResNet18 z naključno inicializiranimi utežmi.}
+    \label{resnet_untr}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_pretr_loss.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_pretr_aucs.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Funkcija izgube na učni množici in pa AUC na validacijski množici po epohah za model na podlagi ResNet18 z konvolucijskimi utežmi, predtreniranimi na zbirki slik ImageNet.}
+    \label{resnet_pretr}
+\end{figure}
+
+Namesto zgoščevanja z maksimalnimi vrednostmi poskusimo še varianto s povprečjem (ang. global average pooling). Kot kaže slika \ref{resnet_avgpool}, se model na začetku uči nekoliko hitreje, vendar pa ne doseže čisto najboljših rezultatov AUC pri maksimalnem zgoščevanju.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_avgpool_loss.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_avgpool_aucs.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Funkcija izgube na učni množici in pa AUC na validacijski množici po epohah za model na podlagi ResNet18 z konvolucijskimi utežmi, predtreniranimi na zbirki slik ImageNet in z globalnim povprečnim zgoščevanjem (poolingom).}
+    \label{resnet_avgpool}
+\end{figure}
+
+\section{Testiranje in primerjava modelov}
+
+Na podlagi validacijskih rezultatov si izberemo optimalni model pri vsaki arhitekturi.
+
+Krivulja ROC in AUC na testni množici sta od izbire praga neodvisni. Za izračun občutljivosti in specifičnosti pa potrebujemo prag $t^*$, ki ga moramo določiti na \emph{validacijski} množici. Za izbrani model zato najprej izračunamo ocene pacientov v validacijski množici, iz njih sestavimo krivuljo ROC in poiščemo prag z največjim Youdenovim indeksom. Ta prag nato nespremenjen uporabimo na testni množici. Če bi prag izbrali na testni množici, bi ga prilagodili prav tistim podatkom, na katerih model vrednotimo. Ker je testna množica majhna, bi tak prag delno izkoristil naključne posebnosti posameznih pacientov, zato bi bili izračunani občutljivost in specifičnost pristransko optimistični in ne bi dobro napovedovali uspešnosti modela na novih pacientih. Gre za isto načelo kot pri izbiri modela in hiperparametrov: vse odločitve sprejmemo na validacijski množici, testno pa uporabimo le za končno, nepristransko oceno.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{custom_roc.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{custom_histogram.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Krivulja ROC (a) in histogram napovedi, ločen po pravih stanjih okužbe (b), za lastni klasifikator. Oba prikaza sta izračunana na testni množici.}
+    \label{custom_test}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_untr_roc.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_untr_histogram.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Krivulja ROC (a) in histogram napovedi, ločen po pravih stanjih okužbe (b), za klasifikator na podlagi ResNet18 brez uporabe predtreniranih uteži. Oba prikaza sta izračunana na testni množici.}
+    \label{resnet_untr_test}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_pretr_roc.png}
+        \caption{}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.45\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{resnet_pretr_histogram.png}
+        \caption{}
+    \end{subfigure}
+    \caption{Krivulja ROC (a) in histogram napovedi, ločen po pravih stanjih okužbe (b), za klasifikator na podlagi ResNet18 z utežmi, predtreniranimi na bazi ImageNet in dotreniranimi na naši zbirki CT slik. Oba prikaza sta izračunana na testni množici.}
+    \label{resnet_pretr_test}
+\end{figure}
+
+\clearpage
+\section{Interpretabilnost}
+
+Tudi če bi se izkazalo, da model popolno razvrsti slike iz testne množice, se moramo vprašati, ali mu lahko zaupamo tudi z drugimi podatki. Zanima nas, ali je model na slikah dejansko prepoznal klinične znake okužbe in kako jih je ovrednotil, da je podal končno verjetnost. Temu rečemo interpretabilnost. 
+
+\subsection{Konvolucijske plasti}
+
+Konvolucijske filtre na vhodni plasti v klasifikator predstavlja slika \ref{first_layer_filters}. Prikaz rezultata konvolucije vhodne slike s parimi od teh filtrov, pa je na sliki \ref{}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{first_layer_filters.png}
+    \caption{Vseh 64 filtrov velikosti 7x7 na vhodni plasti v konvolucijsko mrežo. V večini opazimo nek simetričen vzorec, ki v slikah išče določene preproste oblike.}
+    \label{first_layer_filters}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{different_filter_outputs.png}
+    \caption{Rezultat konvolucije vhodne slike s tremi različnimi filtri iz prve plasti.}
+    \label{first_layer_convolutions}
+\end{figure}
+
+\clearpage
+\subsection{Vizualizacija konvolucij}
+
+Poglejmo si, kaj se dogaja s slikami na različnih plasteh konvolucijske nevronske mreže.
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.8\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{layer0.png}
+    \end{subfigure}
+    \begin{subfigure}{0.8\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{layer1.png}
+    \end{subfigure}
+    \begin{subfigure}{0.8\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{layer5.png}
+    \end{subfigure}
+    \begin{subfigure}{0.8\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{layer10.png}
+    \end{subfigure}
+\end{figure}
+
+\begin{figure}
+    \ContinuedFloat
+    \centering
+    \begin{subfigure}{0.8\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{layer15.png}
+    \end{subfigure}
+    \caption{Prikaz izhodov konvolucijskih plasti na različnih globinah nevronske mreže. Prostorsko se informacija zgoščuje, narašča pa število filtrov, ki prepoznavajo vzorce v podatkih.}
+    \label{konvolucije}
+\end{figure}
+
+\clearpage
+\subsection{Mapa izpostavljenosti}
+
+Mapa izpostavljenosti oz. \texttt{saliency map} nam pove, kateri piksli vhodne slike največ doprinesejo h odločitvi klasifikatorja. 
+
+Naj bo $I$ vektor slike, $S$ pa preslikava, ki ji dodeli verjetnost, da spada v razred hude okužbe. $S$ je sestavljena iz mnogih konvolucijskih plasti, in je močno nelinearna. Vseeno pa jo lahko v bližini konkretne slike $I_0$ aproksimiramo s Taylorjevim razvojem:
+
+\begin{equation}
+    S(I) \approx w^T I + b
+\end{equation}
+
+kjer je $w$ odvod $S$ glede na sliko $I$ v točki $I_0$:
+
+\begin{equation}
+    w = \frac{\partial S}{\partial I} | _{I_0}
+\end{equation}
+
+Mapo izpostavljenosti dobimo tako, da uredimo elemente $w$ v matriko, na obraten način kot smo sliko preindeksirali v vektor. Če je recimo veljalo $I_{k} = I_{ij}$ in $k = h(i, j)$, potem bo $w_{ij} = w_{h(i,j)}$. Mapa izpostavljenosti je potem:
+
+\begin{equation}
+    M_{ij} = |w_{ij}|
+\end{equation}
+
+V testnih podatkih smo našli še posebaj izrazit primer okužbe, kjer je klasifikator dal največjo verjetnost hude okužbe. Slika \ref{severe_case} prikazuje vseh 10 centralnih rezin in pripadajoče verjetnosti, ki jim jih pripiše klasifikator. 
+
+\begin{figure}
+    \centering
+    \begin{subfigure}{0.9\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{saliency_severe1.png}
+    \end{subfigure}
+    \begin{subfigure}{0.9\linewidth}
+        \centering
+        \includegraphics[width=\linewidth]{saliency_severe2.png}
+    \end{subfigure}
+    \caption{Mape izpostavljenosti za primer pljuč z očitnimi znaki hude okužbe. Opazimo, da se model najbolj osredotoči na največje področje mlečnega stekla. Ob tem pa očitno pri odločitvi ne upošteva v enaki meri vseh področij, ki so med sabo prostorsko ločena.}
+\end{figure}
+
+\section{Robustnost modela}
+
+Na razpolago smo imeli prečiščen nabor podatkov, kar nam je omogočilo, da smo dobili relativno dobre rezultate pri klasifikaciji. A resnični podatki so lahko precej manj kvalitetni. Zato je zaželjeno tudi preveriti robustnost našega modela, to je ali je sposoben dati pravilne odgovore, tudi ko so vhodni podatki popačeni. Zato bomo namenoma deformirali testni set podatkov na sledeče načine:
+
+\begin{itemize}
+    \item dodajanje Gaussovega šuma različne jakosti
+    \item zameglitev (glajenje) z Gaussovim jedrom
+\end{itemize}
 
 \end{document}
